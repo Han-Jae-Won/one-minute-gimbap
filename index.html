@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>1분 김밥집</title>
-<!-- one-minute-gimbap-v3-mobile-20261231 -->
+<!-- one-minute-gimbap-v5-picture-tips-20261231 -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#160a04;color:#fff}
@@ -32,6 +32,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .story b{color:#ffd76a}
 .how{text-align:left;background:rgba(0,0,0,.28);border:1px solid rgba(255,205,110,.4);border-radius:14px;padding:11px 14px;line-height:1.62;font-size:clamp(13px,3.5vw,15px);margin-top:10px}
 .how b{color:#ffd76a}.label{text-align:left;font-weight:950;color:#ffe9b0;margin:14px 2px 7px}
+.tips{background:linear-gradient(135deg,rgba(255,214,106,.22),rgba(0,0,0,.32));border:1.5px solid #ffd76a;border-radius:17px;padding:11px;margin-top:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.tips h3{margin:0 0 9px;color:#ffe9b0;font-size:clamp(17px,4.5vw,20px);letter-spacing:.2px}
+.tipflow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tipcard{position:relative;background:rgba(255,248,231,.96);color:#432207;border:2px solid #e8b654;border-radius:15px;padding:9px 5px 8px;min-height:104px;box-shadow:0 7px 16px rgba(0,0,0,.28)}
+.tipcard:not(:last-child)::after{content:'➜';position:absolute;right:-15px;top:39px;z-index:2;color:#ffd76a;font-size:17px;font-weight:950;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+.tipcard.hot{background:linear-gradient(180deg,#fff3bf,#ffd76a);border-color:#fff0bd;transform:translateY(-2px)}
+.tipicon{font-size:37px;line-height:1.08;filter:drop-shadow(0 3px 3px rgba(90,45,0,.25))}
+.tiptitle{margin-top:4px;font-size:clamp(13px,3.6vw,16px);font-weight:950;line-height:1.15}
+.tipdesc{margin-top:3px;font-size:clamp(11px,3vw,13px);font-weight:800;line-height:1.25;color:#7a4a16}
+.tipmini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.tipmini span{background:rgba(0,0,0,.34);border:1px solid rgba(255,215,106,.65);border-radius:999px;padding:5px 9px;font-size:clamp(11px,3.1vw,13px);font-weight:900;color:#ffe9b0;white-space:nowrap}
 .chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .chapter{position:relative;text-align:left;background:rgba(255,240,210,.09);border:2px solid rgba(255,205,110,.45);color:#fff3d6;border-radius:16px;padding:10px;cursor:pointer;min-height:112px}
 .chapter.sel{background:linear-gradient(160deg,rgba(255,176,46,.95),rgba(215,84,22,.95));border-color:#fff0bd;box-shadow:0 8px 22px rgba(240,120,24,.4)}
@@ -69,6 +80,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
  #toast{top:31%}
  #storyBubble{left:60px;bottom:40px;max-width:calc(100% - 72px)}
  #skillBtn{right:6px;bottom:5px;padding:6px 9px;font-size:12px}
+ .tips{padding:9px 7px}.tipflow{gap:11px}.tipcard{min-height:96px;padding:8px 2px 7px;border-radius:13px}
+ .tipcard:not(:last-child)::after{right:-12px;top:37px;font-size:14px}.tipicon{font-size:31px}
+ .tiptitle{font-size:12.5px}.tipdesc{font-size:10.5px}.tipmini{gap:4px}.tipmini span{padding:4px 7px}
 }
 </style></head>
 <body><div id="app">
@@ -99,6 +113,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="card">
    <div class="signboard"><h1>🍙 1분 김밥집</h1></div>
    <p class="sub">기차역 앞, 딱 1분만 여는 작은 김밥집<br>민지와 함께 손님들을 기차에 태워 주세요!</p>
+   <div class="tips" aria-label="그림으로 보는 시작 전 도움말 팁">
+    <h3>💡 그림으로 보는 팁 · 😊 손님 화나지 않게!</h3>
+    <div class="tipflow">
+     <div class="tipcard hot"><div class="tipicon">👀</div><div class="tiptitle">맨 앞 손님</div><div class="tipdesc">주문 확인</div></div>
+     <div class="tipcard hot"><div class="tipicon">🧾</div><div class="tiptitle">주문 재료</div><div class="tipdesc">먼저 썰기</div></div>
+     <div class="tipcard"><div class="tipicon">👆</div><div class="tiptitle">칼질 선</div><div class="tipdesc">닿으면 톡!</div></div>
+     <div class="tipcard"><div class="tipicon">🍙</div><div class="tiptitle">재료 12개</div><div class="tipdesc">돌돌 말기</div></div>
+    </div>
+    <div class="tipmini" aria-label="추가 팁">
+     <span>🚫 헛칼질 = 만족도 ↓</span><span>🫗 몰리면 슬로우</span><span>⭐ 3배 · 🌶️ 2배</span><span>🔥 피버 2배</span><span>⌨️ D·F·J·K</span>
+    </div>
+   </div>
    <div class="story">👩‍🍳 <b>민지</b>는 할머니의 김밥집을 물려받았어요. 손님은 기차가 떠나기 전 <b>딱 1분</b>만 기다립니다. 박자에 맞춰 재료를 썰고, 김발로 돌돌 말아 주문을 완성하세요. “급할수록 박자를 믿으렴.” — 할머니의 말씀이에요.</div>
    <div class="label">📖 챕터 선택</div>
    <div class="chapters" id="chapterRow"></div>
@@ -106,27 +132,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
    <div class="diff" id="diffRow">
     <button data-d="easy">🌱 쉬움</button><button data-d="normal" class="sel">🍙 보통</button><button data-d="hard">🔥 어려움</button>
    </div>
-   <div class="how">
-    👆 재료가 <b>칼질 선</b>에 닿는 순간 그 칸을 누르세요. PC는 <b>D·F·J·K</b>.<br>
-    🧾 손님이 원하는 재료를 썰면 <b>주문 보너스</b>! 재료 12개를 모으면 <b>김밥 마는 애니메이션</b>과 함께 1줄 완성.<br>
-    ⭐ 황금 재료 3배 · 🌶️ 매운 재료 2배지만 빨라요 · 🔥 피버 8초 점수 2배.<br>
-    🫗 <b>참기름 슬로우</b>(스페이스/버튼)는 3초간 재료가 느려져요. 김밥을 말 때마다 충전!
-   </div>
    <p class="sub" id="bestLine"></p>
    <button class="bigbtn" id="startBtn">🚀 영업 시작</button>
   </div>
  </div>
 
  <div class="overlay hidden" id="helpOv">
-  <div class="card"><h2>🍙 1분 김밥집 노는 법</h2>
-   <div class="how">
-    🎯 <b>목표</b> — 챕터 목표 줄 수 이상 김밥을 말아 손님을 보내세요.<br>
-    👆 <b>조작</b> — 재료가 칼질 선에 닿을 때 칸 터치 또는 D·F·J·K.<br>
-    🧾 <b>주문</b> — 대기 손님 말풍선의 재료를 썰면 주문 칸이 채워지고 보너스가 붙어요.<br>
-    🌀 <b>김밥 말기</b> — 재료 12개를 썰면 김·밥·재료를 김발로 돌돌 말고 썰어 접시에 담아요.<br>
-    🔥 <b>피버/슬로우</b> — 연속 성공으로 피버, 참기름 버튼으로 잠깐 느리게.<br>
-    📖 <b>챕터</b> — 1막 첫 기차 → 2막 점심 러시 → 3막 마지막 기차. 끝내면 다음 막이 열려요.
+  <div class="card"><h2>🍙 그림으로 보는 노는 법</h2>
+   <div class="tips" aria-label="그림으로 보는 도움말">
+    <h3>😊 손님 화나지 않게!</h3>
+    <div class="tipflow">
+     <div class="tipcard hot"><div class="tipicon">👀</div><div class="tiptitle">맨 앞 손님</div><div class="tipdesc">주문 확인</div></div>
+     <div class="tipcard hot"><div class="tipicon">🧾</div><div class="tiptitle">주문 재료</div><div class="tipdesc">먼저 썰기</div></div>
+     <div class="tipcard"><div class="tipicon">👆</div><div class="tiptitle">칼질 선</div><div class="tipdesc">닿으면 톡!</div></div>
+     <div class="tipcard"><div class="tipicon">🍙</div><div class="tiptitle">재료 12개</div><div class="tipdesc">돌돌 말기</div></div>
+    </div>
+    <div class="tipmini">
+     <span>🎯 목표 줄 수 채우기</span><span>🚫 헛칼질 = 만족도 ↓</span><span>🫗 몰리면 슬로우</span><span>⭐ 3배 · 🌶️ 2배</span><span>🔥 피버 2배</span><span>⌨️ D·F·J·K</span>
+    </div>
    </div>
+   <p class="sub">📖 1막 첫 기차 → 2막 점심 러시 → 3막 마지막 기차</p>
    <button class="bigbtn" id="helpClose">닫기</button>
   </div>
  </div>

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>1분 김밥집</title>
-<!-- one-minute-gimbap-v2-20261231 -->
+<!-- one-minute-gimbap-v3-mobile-20261231 -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#160a04;color:#fff}
@@ -54,9 +54,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);background:rgba(30,15,4,.93);border:1.5px solid #ffd76a;color:#ffe9b0;font-weight:950;padding:9px 18px;border-radius:999px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;font-size:clamp(14px,4vw,18px);max-width:94%}
 #storyBubble{position:absolute;left:10px;bottom:48px;z-index:8;max-width:min(78%,430px);background:rgba(255,248,231,.96);color:#432207;border:2px solid #d9a441;border-radius:16px 16px 16px 4px;padding:9px 12px;font-weight:800;line-height:1.45;font-size:clamp(13px,3.5vw,15px);box-shadow:0 10px 26px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
 #storyBubble.show{opacity:1;transform:none}#storyBubble b{color:#b65300}
-#skillBtn{position:absolute;right:10px;bottom:48px;z-index:8;border:2px solid #ffe9a8;background:linear-gradient(180deg,#ffcf4d,#ef8b16);color:#4a2400;border-radius:999px;padding:11px 15px;font-weight:950;font-size:clamp(13px,3.6vw,16px);box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer}
+#skillBtn{position:absolute;right:10px;bottom:5px;z-index:8;border:2px solid #ffe9a8;background:linear-gradient(180deg,#ffcf4d,#ef8b16);color:#4a2400;border-radius:999px;padding:6px 13px;font-weight:950;font-size:clamp(12px,3.4vw,15px);box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
 #skillBtn:disabled{filter:grayscale(.8);opacity:.5}#skillBtn:active{transform:scale(.95)}
-@media(max-width:560px){.chapters{grid-template-columns:1fr}.chapter{min-height:0;padding:9px 12px}.chapter .ds{display:inline}.card{padding:14px}.title{font-size:18px}}
+@media(max-width:560px){.chapters{grid-template-columns:1fr}.chapter{min-height:0;padding:9px 12px}.chapter .ds{display:inline}.card{padding:14px}
+ header{padding:5px 7px 5px}
+ .hud{flex-wrap:nowrap;gap:4px}
+ .title{display:none}                 /* 간판과 중복 제거 */
+ #chapterChip,#rollsChip,#voiceBtn{display:none}
+ .chip{padding:3px 7px;font-size:12px}
+ .iconbtn{padding:4px 7px;font-size:13px;border-radius:8px}
+ #goal{margin-top:4px;font-size:12px;gap:6px}
+ #timebar{min-width:34px;height:8px}
+ #feverbar{height:5px;margin-top:4px}
+ #toast{top:31%}
+ #storyBubble{left:60px;bottom:40px;max-width:calc(100% - 72px)}
+ #skillBtn{right:6px;bottom:5px;padding:6px 9px;font-size:12px}
+}
 </style></head>
 <body><div id="app">
 <header>
@@ -65,7 +78,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="chip" id="chapterChip">📖 <b id="chapterName">1막</b></div>
   <div class="chip" id="timeChip">⏱ <b id="time">60</b>초</div>
   <div class="chip">⭐ <b id="score">0</b></div>
-  <div class="chip">🍙 <b id="rolls">0</b>줄</div>
+  <div class="chip" id="rollsChip">🍙 <b id="rolls">0</b>줄</div>
   <div class="chip">🔥 <b id="combo">0</b>콤보</div>
   <div class="sp"></div>
   <button class="iconbtn" id="soundBtn" title="소리·음악 켜기/끄기">🔊</button>
@@ -80,7 +93,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
  <canvas id="cv"></canvas>
  <div id="toast"></div>
  <div id="storyBubble"></div>
- <button id="skillBtn">🫗 참기름 슬로우 ×1</button>
+ <button id="skillBtn">🫗 슬로우 ×1</button>
 
  <div class="overlay" id="intro">
   <div class="card">
@@ -243,7 +256,7 @@ let mode='intro';
 let notes=[],parts=[],floats=[],laneFlash=[0,0,0,0],steam=[];
 let score,combo,maxCombo,perfects,goods,misses,rolls,cutCount,fever,feverUntil,timeLeft,elapsed,spawnTimer,lastTs,shake,announced;
 let tray=[],queue=[],orderDone,slowCharges,slowUntil,rollAnim=null,chefHit=0,customerSeq=0,satisfaction;
-const laneX=i=>W*(.14+.24*i),laneW=()=>W*.22,cutY=()=>H*.82,sceneH=()=>Math.max(104,H*.2);
+const laneX=i=>W*(.14+.24*i),laneW=()=>W*.22,cutY=()=>Math.min(H*.82,H-118),sceneH=()=>Math.max(142,Math.min(178,H*.25));
 function makeCustomer(){
  const c=CUSTOMERS[customerSeq++%CUSTOMERS.length];
  const wants=[];while(wants.length<3){const f=FOODS[Math.floor(Math.random()*FOODS.length)];if(!wants.includes(f))wants.push(f);}
@@ -285,7 +298,7 @@ function updateHud(){
  $('goalText').textContent=rollAnim?'🌀 김밥 마는 중… 돌돌돌!'
   :feverUntil>elapsed?'🔥 피버 타임! 점수 2배!'
   :'🎯 '+ch.no+' 목표 '+rolls+'/'+ch.target+'줄 · '+(cur?cur.name+' 주문: '+cur.wants.map((w,i)=>(cur.got[i]?'✅':'')+w.e).join(' '):'');
- const sb=$('skillBtn');sb.textContent='🫗 참기름 슬로우 ×'+slowCharges;
+ const sb=$('skillBtn');sb.textContent='🫗 슬로우 ×'+slowCharges;
  sb.disabled=!(mode==='play'&&slowCharges>0&&slowUntil<=elapsed);
 }
 function burst(x,y,color,n){for(let i=0;i<(n||14);i++){const a=Math.random()*Math.PI*2,s=55+Math.random()*215;
@@ -337,7 +350,7 @@ function judge(lane){
  updateHud();
 }
 function missNote(n){misses++;combo=0;fever=Math.max(0,fever-.1);satisfaction=Math.max(0,satisfaction-3.5);
- sMiss();shake=Math.max(shake,5);floatText(laneX(n.lane),cutY()+36,'놓쳤어요','#ff8a7a',20);updateHud();}
+ sMiss();shake=Math.max(shake,5);floatText(laneX(n.lane),cutY()-64,'놓쳤어요','#ff8a7a',20);updateHud();}
 function useSlow(){if(mode!=='play'||rollAnim||slowCharges<=0||slowUntil>elapsed)return;
  slowCharges--;slowUntil=elapsed+3;sSlow();toast('🫗 참기름 슬로우! 3초간 느려져요');
  story('👵 할머니의 비법','참기름 한 방울이면 마음도 재료도 차분해진단다.',2800);updateHud();}
@@ -411,58 +424,58 @@ function drawScene(t){
  ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-8,24);ctx.quadraticCurveTo(W/2,-8,W+8,24);
  ctx.lineTo(W+8,34);ctx.quadraticCurveTo(W/2,10,-8,34);ctx.closePath();ctx.fill();
  // 큰 간판 — 1분 김밥집이 확실히 보이게
- const signW=Math.min(W*.62,430),signH=Math.max(42,sh*.42),sx=W*.31-signW/2,sy=24;
+ const narrow=W<560,signW=narrow?W*.53:Math.min(W*.5,430),signH=narrow?40:Math.max(42,sh*.36),signCx=narrow?W*.285:W*.27,sx=signCx-signW/2,sy=20;
  ctx.save();ctx.translate(sx+signW/2,sy+signH/2);ctx.rotate(-.012);
  ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;
  const sg=ctx.createLinearGradient(0,-signH/2,0,signH/2);sg.addColorStop(0,'#9a5518');sg.addColorStop(1,'#5d2d0a');
  ctx.fillStyle=sg;rr(-signW/2,-signH/2,signW,signH,14);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.5;rr(-signW/2+3,-signH/2+3,signW-6,signH-6,11);ctx.stroke();
- ctx.font=`950 ${Math.min(signH*.58,signW*.115)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font=`950 ${Math.min(signH*.56,signW*.118)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#7a3b00';ctx.fillText('🍙 1분 김밥집',2,3);
  ctx.fillStyle='#fff3cf';ctx.fillText('🍙 1분 김밥집',0,0);
  ctx.restore();ctx.textBaseline='alphabetic';
  // 노렌(가림막)
- const ny=sy+signH+4,nw=Math.min(54,W*.11);
- for(let i=0;i<3;i++){const x=W*.31-nw*1.55+i*nw*1.08;
-  ctx.fillStyle=i===1?'#b83a26':'#8f2d1e';rr(x,ny,nw,Math.max(24,sh*.26),0,0,8,8);ctx.fill();
-  ctx.fillStyle='#ffe9b0';ctx.font=`900 ${Math.min(20,nw*.42)}px sans-serif`;ctx.textAlign='center';
-  ctx.fillText(['김','밥','집'][i],x+nw/2,ny+Math.max(20,sh*.19));}
+ const ny=sy+signH+5,nw=narrow?Math.min(40,W*.1):Math.min(54,W*.09),nh=narrow?30:Math.max(28,sh*.24);
+ for(let i=0;i<3;i++){const x=signCx-nw*1.55+i*nw*1.08;
+  ctx.fillStyle=i===1?'#b83a26':'#8f2d1e';rr(x,ny,nw,nh,0,0,8,8);ctx.fill();
+  ctx.fillStyle='#ffe9b0';ctx.font=`900 ${Math.min(18,nw*.44)}px sans-serif`;ctx.textAlign='center';
+  ctx.fillText(['김','밥','집'][i],x+nw/2,ny+nh*.68);}
  // 등불
  ctx.font=`${Math.min(30,sh*.26)}px serif`;ctx.textAlign='center';
  const sway=Math.sin(t*1.7)*3;
- ctx.fillText('🏮',26+sway,58);ctx.fillText('🏮',W-26-sway,58);
- // 손님 대기줄 (오른쪽 벤치)
- const qx=W*.68,qw=W*.3;
- ctx.fillStyle='rgba(46,22,6,.72)';rr(qx-8,26,qw+8,sh-18,16);ctx.fill();
+ if(!narrow){ctx.fillText('🏮',26+sway,58);ctx.fillText('🏮',W-26-sway,58);}
+ // 손님 대기줄 (오른쪽 전용 칸 — 간판과 겹치지 않음)
+ const qx=narrow?W*.585:W*.64,qw=W-qx-8,qy=16,qh=sh-qy-8;
+ ctx.fillStyle='rgba(46,22,6,.78)';rr(qx,qy,qw,qh,16);ctx.fill();
  ctx.strokeStyle='rgba(255,205,110,.55)';ctx.lineWidth=1.5;ctx.stroke();
- ctx.fillStyle='#ffe9b0';ctx.font=`900 ${Math.max(12,Math.min(16,W*.026))}px sans-serif`;ctx.textAlign='center';
- ctx.fillText('🧍 손님 대기줄',qx+qw/2,44);
- ctx.fillStyle='#8a5a2b';rr(qx+2,sh-24,qw-12,9,4);ctx.fill(); // 벤치
- queue.forEach((c,i)=>{
-  const cx=qx+qw*(.2+.3*i),cy=sh-58,front=i===0;
-  drawCustomer(c,cx,cy,front?1.02:.82,front,t+i);
-  ctx.fillStyle=front?'#fff3cf':'rgba(255,243,207,.75)';
-  ctx.font=`800 ${Math.max(10,Math.min(13,W*.022))}px sans-serif`;ctx.textAlign='center';
-  ctx.fillText(front?'주문 중':'대기 '+(i),cx,sh-8);
- });
- // 현재 손님 주문 칩 (대기줄 패널 안, 간판을 가리지 않음)
+ ctx.fillStyle='#ffe9b0';ctx.font=`900 ${narrow?12:15}px sans-serif`;ctx.textAlign='center';
+ ctx.fillText('🧍 손님 대기줄',qx+qw/2,qy+17);
+ // 현재 손님 주문 칩 (제목 아래 한 줄)
  const cur=queue[0];
  if(cur&&(mode==='play'||mode==='pause')){
-  const chipR=Math.max(13,Math.min(19,qw*.13)),cy2=44+chipR+4;
+  const chipR=narrow?12:15,cy2=qy+17+chipR+7;
   cur.wants.forEach((w,i)=>{
    const cx=qx+qw/2+(i-1)*(chipR*2+7);
    ctx.fillStyle=cur.got[i]?'#b7e4c7':'#fff8e7';
    ctx.beginPath();ctx.arc(cx,cy2,chipR,0,7);ctx.fill();
    ctx.strokeStyle=cur.got[i]?'#2e9e62':'#d9a441';ctx.lineWidth=2;ctx.stroke();
-   ctx.font=`${chipR*1.15}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font=`${chipR*1.1}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(cur.got[i]?'✅':w.e,cx,cy2+1);});
   ctx.textBaseline='alphabetic';
-  ctx.fillStyle='#ffe9b0';ctx.font=`800 ${Math.max(10,Math.min(12,W*.02))}px sans-serif`;ctx.textAlign='center';
-  ctx.fillText(cur.name+' 주문',qx+qw/2,cy2+chipR+13);
  }
+ // 손님 얼굴 (주문 칩 아래, 체크 표시와 분리) + 벤치 + 라벨
+ const custY=qy+qh-48;
+ ctx.fillStyle='#8a5a2b';rr(qx+6,custY+26,qw-12,8,4);ctx.fill(); // 벤치
+ queue.forEach((c,i)=>{
+  const cx=qx+qw*(.2+.3*i),front=i===0;
+  drawCustomer(c,cx,custY,front?.78:.66,front,t+i);
+  ctx.fillStyle=front?'#fff3cf':'rgba(255,243,207,.75)';
+  ctx.font=`800 ${narrow?10:12}px sans-serif`;ctx.textAlign='center';
+  ctx.fillText(front?'주문 중':'대기 '+i,cx,qy+qh-5);
+ });
  // 민지(요리사) 왼쪽 아래
- const mx=Math.max(34,W*.055),my=H-64+Math.sin(t*2.4)*2;
- ctx.save();ctx.translate(mx,my);
+ const mx=W<560?27:Math.max(38,W*.055),my=sh-42+Math.sin(t*2.4)*2;
+ ctx.save();ctx.translate(mx,my);if(W<560)ctx.scale(.82,.82);
  ctx.fillStyle='#fff';rr(-20,8,40,38,13);ctx.fill();
  ctx.fillStyle='#e2574c';ctx.fillRect(-20,24,40,8);
  ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('👩‍🍳',0,-8);
@@ -600,16 +613,19 @@ function draw(t){
    ctx.fillStyle='#fff';ctx.font='900 11px sans-serif';ctx.fillText('주문',r*.72,-r*.72+1);}
   ctx.restore();ctx.textBaseline='alphabetic';
  }
- // 재료 트레이(김 시트 진행)
- const trayW=Math.min(W*.66,430),trayX=W/2-trayW/2,trayY=H-34;
- ctx.fillStyle='rgba(20,10,4,.78)';rr(trayX,trayY,trayW,28,14);ctx.fill();
+ // 재료 트레이(김 시트 진행) — 하단 한 줄, 오른쪽 슬로우 버튼 자리 비움
+ const narrowB=W<560;
+ const trayX=narrowB?8:Math.max(8,W/2-Math.min(W*.66,430)/2-46);
+ const trayW=narrowB?Math.max(120,W-134):Math.min(W*.66,430);
+ const trayY=H-34;
+ ctx.fillStyle='rgba(20,10,4,.82)';rr(trayX,trayY,trayW,28,14);ctx.fill();
  ctx.strokeStyle='rgba(255,205,110,.6)';ctx.lineWidth=1.5;ctx.stroke();
- ctx.fillStyle='#ffe9b0';ctx.font='900 12px sans-serif';ctx.textAlign='left';
- ctx.fillText('김밥 재료',trayX+10,trayY+19);
- ctx.font='17px serif';
- for(let i=0;i<12;i++){const x=trayX+72+i*(trayW-84)/11;
-  ctx.globalAlpha=i<tray.length?1:.25;ctx.fillText(tray[i]||'·',x,trayY+20);}
- ctx.globalAlpha=1;
+ ctx.fillStyle='#ffe9b0';ctx.font='900 11px sans-serif';ctx.textAlign='left';
+ ctx.fillText('재료',trayX+8,trayY+18);
+ ctx.font=`${narrowB?13:17}px serif`;ctx.textAlign='center';
+ for(let i=0;i<12;i++){const x=trayX+40+i*(trayW-50)/11;
+  ctx.globalAlpha=i<tray.length?1:.25;ctx.fillText(tray[i]||'·',x,trayY+19);}
+ ctx.globalAlpha=1;ctx.textAlign='left';
  // 김 증기
  for(const s of steam){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';
   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}

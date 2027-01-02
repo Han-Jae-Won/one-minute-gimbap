@@ -149,6 +149,37 @@ header{background:linear-gradient(180deg,#46220a,#241105),repeating-linear-gradi
 .pausebtns{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.signboard,.bigbtn::after,#stars{animation:none}}
 @media(max-width:560px){.stats{gap:6px;margin:9px 0}.stat{padding:7px}.stat .v{font-size:19px}#grade{font-size:52px}#stars{font-size:27px}}
+
+/* 가게 일지 (접기/펼치기 · 큰 글자 18px 이상) */
+.diary-box{margin-top:12px;text-align:left;background:rgba(0,0,0,.32);border:2px solid rgba(255,205,110,.65);border-radius:16px;overflow:hidden}
+.diary-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;min-height:50px;font-size:18px;font-weight:900;color:#fff3cf;background:rgba(255,215,106,.12);user-select:none}
+.diary-box summary::-webkit-details-marker{display:none}
+.diary-box summary .diary-toggle{font-size:18px;font-weight:850;color:#ffd76a;white-space:nowrap}
+.diary-box[open] summary{border-bottom:1px solid rgba(255,205,110,.35)}
+.diary-body{padding:14px;font-size:18px;line-height:1.5;color:#fff3d6}
+.diary-rank{background:rgba(255,240,210,.08);border:1px solid rgba(255,205,110,.4);border-radius:12px;padding:11px 12px}
+.diary-rank-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;font-size:19px;font-weight:900;color:#ffe9b0}
+.diary-rank-next{margin-top:4px;font-size:18px;color:#ffd9a0}
+.diary-bar{margin-top:8px;height:12px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;border:1px solid rgba(255,205,110,.45)}
+.diary-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#ffb02e,#ffd76a,#7ee787);border-radius:99px;transition:width .25s ease}
+.diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.diary-stat{background:rgba(0,0,0,.28);border:1px solid rgba(255,205,110,.35);border-radius:12px;padding:9px 6px;text-align:center}
+.diary-stat .dv{font-size:22px;font-weight:950;color:#ffd76a;line-height:1.2}
+.diary-stat .dk{font-size:18px;font-weight:750;color:#ffe9b0;margin-top:2px}
+.diary-list-title{margin:12px 0 6px;font-size:18px;font-weight:900;color:#ffe9b0}
+.diary-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.diary-item{background:rgba(255,248,231,.08);border:1px solid rgba(255,205,110,.3);border-radius:12px;padding:9px 11px;font-size:18px;line-height:1.45;color:#fff3d6}
+.diary-item-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-weight:900;color:#ffd76a}
+.diary-item-meta{font-size:18px;color:#ffe9b0;margin-top:2px}
+.diary-empty{font-size:18px;color:#ffd9a0;padding:10px 4px;margin:0}
+.diary-actions{margin-top:10px;text-align:right}
+.diary-clear-btn{background:transparent;border:1px solid rgba(255,205,110,.55);color:#ffd9a0;border-radius:999px;padding:8px 14px;min-height:44px;font-size:18px;font-weight:800;cursor:pointer}
+.diary-clear-btn:active{transform:scale(.96)}
+@media(max-width:560px){
+ .diary-grid{grid-template-columns:1fr}
+ .diary-stat{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+ .diary-stat .dk{margin-top:0}
+}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -227,6 +258,10 @@ header{background:linear-gradient(180deg,#46220a,#241105),repeating-linear-gradi
    <p class="sub" id="bestLine"></p>
    <button class="bigbtn" id="startBtn">🚀 영업 시작</button><br>
    <button class="ghostbtn" id="introHelpBtn">💡 노는 법 그림으로 보기</button>
+   <details class="diary-box" id="introDiary">
+    <summary><span id="introDiarySummary">📒 가게 일지 보기</span><span class="diary-toggle">펼치기 ▾</span></summary>
+    <div class="diary-body" id="introDiaryBody"></div>
+   </details>
   </div>
  </div>
 
@@ -268,6 +303,10 @@ header{background:linear-gradient(180deg,#46220a,#241105),repeating-linear-gradi
    <button class="bigbtn" id="nextBtn">다음 챕터 ▶</button><br>
    <button class="ghostbtn" id="againBtn"><svg class="gimbap-ico" aria-hidden="true"><use href="#gimbapIcon"/></svg> 같은 챕터 한 판 더</button>
    <button class="ghostbtn" id="menuBtn">챕터 선택</button>
+   <details class="diary-box" id="resultDiary">
+    <summary><span id="resultDiarySummary">📒 가게 일지 보기</span><span class="diary-toggle">펼치기 ▾</span></summary>
+    <div class="diary-body" id="resultDiaryBody"></div>
+   </details>
   </div>
  </div>
 
@@ -644,6 +683,7 @@ function finish(){hideStartTip();mode='result';sEnd();sWhistle();
  $('rTips').textContent='🪙 +'+runTips+' ('+totalTips+')';
  $('nextBtn').style.display=chapter<2?'':'none';
  $('nextBtn').textContent='다음 챕터: '+CHAPTERS[Math.min(2,chapter+1)].no+' '+CHAPTERS[Math.min(2,chapter+1)].name+' ▶';
+ recordRun({chapter,diff,score,rolls,grade,tips:runTips,maxCombo});
  $('result').classList.remove('hidden');buildChapters();showBest();updateHud();
  speak((clear?'챕터 클리어! ':'끝났어요. ')+'김밥 '+rolls+'줄, '+score+'점입니다.');}
 function pause(v){if(v&&mode==='play'){mode='pause';$('pauseOv').classList.remove('hidden');
@@ -1163,7 +1203,99 @@ document.querySelectorAll('#diffRow button').forEach(b=>b.onclick=()=>{
 function showBest(){const ch=CHAPTERS[chapter],b=+(localStorage.getItem('gimbap-best-'+chapter)||0);
  $('bestLine').textContent=ch.icon+' '+ch.no+' '+ch.name+' · 목표 '+ch.target+'줄 · 🏅 '+ch.mission
   +(b?' · 🏆 최고 '+b.toLocaleString()+'점':' · 첫 도전을 시작해 보세요!')
-  +' · 🪙 팁 '+totalTips+' · '+shopRank();}
+  +' · 🪙 팁 '+totalTips+' · '+shopRank();
+ renderDiary();}
+/* ---------------- 가게 일지 (누적 기록 · 등급 진행 · 최근 5판) ---------------- */
+const DIARY_HIST_KEY='gimbap-history',DIARY_STATS_KEY='gimbap-stats';
+const DIFF_LABEL={easy:'쉬움',normal:'보통',hard:'어려움'};
+const RANK_STEPS=[
+ {min:0,name:'🌱 새내기 김밥집'},
+ {min:25,name:'🌟 소문난 김밥집'},
+ {min:60,name:'🏆 단골 맛집'},
+ {min:120,name:'👑 역 앞 명물집'}];
+function loadDiaryHistory(){try{const d=JSON.parse(localStorage.getItem(DIARY_HIST_KEY)||'[]');return Array.isArray(d)?d:[];}catch(e){return [];}}
+function loadDiaryStats(){try{const s=JSON.parse(localStorage.getItem(DIARY_STATS_KEY)||'{}');return{plays:+(s.plays||0),totalRolls:+(s.totalRolls||0),bestCombo:+(s.bestCombo||0)};}catch(e){return{plays:0,totalRolls:0,bestCombo:0};}}
+function formatDiaryDate(ts){const d=new Date(ts);const m=d.getMonth()+1,day=d.getDate();const h=String(d.getHours()).padStart(2,'0'),min=String(d.getMinutes()).padStart(2,'0');return m+'월 '+day+'일 '+h+':'+min;}
+function recordRun(entry){
+ const stats=loadDiaryStats();
+ stats.plays+=1;
+ stats.totalRolls+=entry.rolls;
+ stats.bestCombo=Math.max(stats.bestCombo,entry.maxCombo||0);
+ try{localStorage.setItem(DIARY_STATS_KEY,JSON.stringify(stats));}catch(e){}
+ const hist=loadDiaryHistory();
+ hist.unshift({ts:Date.now(),chapter:entry.chapter,diff:entry.diff,score:entry.score,rolls:entry.rolls,grade:entry.grade,tips:entry.tips||0});
+ try{localStorage.setItem(DIARY_HIST_KEY,JSON.stringify(hist.slice(0,5)));}catch(e){}
+}
+function getRankProgress(){
+ let idx=0;for(let i=0;i<RANK_STEPS.length;i++)if(totalTips>=RANK_STEPS[i].min)idx=i;
+ const cur=RANK_STEPS[idx],next=RANK_STEPS[idx+1];
+ if(!next)return{cur:cur.name,nextText:'최고 등급을 이뤘어요! 대단해요!',pct:100};
+ const need=next.min-totalTips;
+ const pct=Math.max(0,Math.min(100,Math.round((totalTips-cur.min)/(next.min-cur.min)*100)));
+ return{cur:cur.name,nextText:'다음 등급('+next.name+')까지 팁 '+need+'개 남음',pct};
+}
+function buildDiaryHtml(){
+ const stats=loadDiaryStats(),hist=loadDiaryHistory(),rp=getRankProgress();
+ let html='<div class="diary-rank">'
+  +'<div class="diary-rank-top"><span>'+rp.cur+'</span><span>🪙 팁 '+totalTips+'개</span></div>'
+  +'<div class="diary-rank-next">'+rp.nextText+'</div>'
+  +'<div class="diary-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+rp.pct+'"><div class="diary-bar-fill" style="width:'+rp.pct+'%"></div></div>'
+  +'</div>'
+  +'<div class="diary-grid">'
+  +'<div class="diary-stat"><div class="dv">'+stats.plays+'판</div><div class="dk">영업한 판 수</div></div>'
+  +'<div class="diary-stat"><div class="dv">'+stats.totalRolls+'줄</div><div class="dk">만든 김밥</div></div>'
+  +'<div class="diary-stat"><div class="dv">'+stats.bestCombo+'</div><div class="dk">역대 최고 콤보</div></div>'
+  +'</div>'
+  +'<div class="diary-list-title">🕒 최근 5판 기록</div>';
+ if(!hist.length){
+  html+='<p class="diary-empty">아직 영업 기록이 없어요. 첫 판을 끝내면 여기에 자동으로 쌓여요.</p>';
+ }else{
+  html+='<ul class="diary-list">';
+  hist.forEach(item=>{
+   const ch=CHAPTERS[item.chapter]||CHAPTERS[0];
+   const dl=DIFF_LABEL[item.diff]||'보통';
+   const when=item.ts?formatDiaryDate(item.ts):'';
+   html+='<li class="diary-item">'
+    +'<div class="diary-item-top"><span>'+ch.no+' '+ch.name+' · '+dl+'</span><span>등급 '+item.grade+'</span></div>'
+    +'<div class="diary-item-meta">'+item.rolls+'줄 · '+Number(item.score||0).toLocaleString()+'점 · 팁 +'+Number(item.tips||0)+(when?' · '+when:'')+'</div>'
+    +'</li>';
+  });
+  html+='</ul>';
+  html+='<div class="diary-actions"><button type="button" class="diary-clear-btn" data-diary-clear="1">🗑️ 최근 기록 비우기</button></div>';
+ }
+ return html;
+}
+function renderDiary(){
+ const stats=loadDiaryStats();
+ const summaryText=stats.plays>0
+  ?'📒 가게 일지 · 총 '+stats.plays+'판 · '+stats.totalRolls+'줄'
+  :'📒 가게 일지 보기';
+ const html=buildDiaryHtml();
+ [['introDiary','introDiarySummary','introDiaryBody'],['resultDiary','resultDiarySummary','resultDiaryBody']].forEach(([boxId,sumId,bodyId])=>{
+  const box=$(boxId),sum=$(sumId),body=$(bodyId);
+  if(!box||!sum||!body)return;
+  sum.textContent=summaryText;
+  body.innerHTML=html;
+  const tg=box.querySelector('.diary-toggle');
+  if(tg)tg.textContent=box.open?'접기 ▴':'펼치기 ▾';
+  const clr=body.querySelector('[data-diary-clear]');
+  if(clr)clr.onclick=clearDiary;
+ });
+}
+function clearDiary(){
+ if(!window.confirm('최근 5판 기록과 누적 판 수를 비울까요?\n(최고 점수·열린 챕터·모은 팁은 그대로 남아요.)'))return;
+ localStorage.removeItem(DIARY_HIST_KEY);
+ localStorage.removeItem(DIARY_STATS_KEY);
+ renderDiary();
+ toast('📒 가게 일지 기록을 비웠어요.');
+}
+['introDiary','resultDiary'].forEach(id=>{
+ const el=$(id);if(!el)return;
+ el.addEventListener('toggle',()=>{
+  const tg=el.querySelector('.diary-toggle');
+  if(tg)tg.textContent=el.open?'접기 ▴':'펼치기 ▾';
+ });
+});
 $('startBtn').onclick=start;$('againBtn').onclick=start;
 $('nextBtn').onclick=()=>{if(chapter<2){chapter++;localStorage.setItem('gimbap-chapter',chapter);buildChapters();start();}};
 $('menuBtn').onclick=()=>{hideStartTip();mode='intro';$('result').classList.add('hidden');$('intro').classList.remove('hidden');buildChapters();showBest();reset();};
